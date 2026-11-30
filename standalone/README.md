@@ -1,7 +1,9 @@
-# Cheeky standalone and OptiScaler integration
+# Advanced standalone and OptiScaler integration
+
+**New installations:** follow the [current complete-package guide](../README.md#installation). It uses `game-files/` and supplies F11 menu setup. This page documents loader mechanics and optional integrations; OptiScaler packages are separate.
 
 These two packages use Cheeky's shared processing runtime and desktop settings
-overlay. The standalone package offers `dxgi.dll` and `version.dll` loaders; the OptiScaler package
+overlay. The standalone package offers a default `dxgi.dll` and an optional `version.dll` under `advanced/alternative-version-loader`; the OptiScaler package
 loads as an ASI plugin through an existing OptiScaler installation. Neither needs
 ReShade or the Cheeky UEVR plugin.
 
@@ -108,7 +110,7 @@ swap-chain creation.
 
 ## Settings and diagnostics
 
-Press **F8** by default to open or close Cheeky's desktop overlay. The **General** tab
+Press your configured key to open or close Cheeky's desktop overlay: **F11** after complete-package menu setup, or your preserved existing key. Without an INI the runtime falls back to F8. The **General** tab
 lets you change the menu key and shows compatibility controls and runtime status.
 Its other tabs provide DLSS-SR, gaze/stereo, DLSS-NR and diagnostics controls.
 Changes are saved automatically. The menu key is saved in `CheekyOverlay.ini`

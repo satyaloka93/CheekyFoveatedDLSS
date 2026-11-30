@@ -1,4 +1,4 @@
-# Run from the extracted Standalone upgrade beside the game executable.
+# Run from the extracted Standalone package beside the game executable.
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
@@ -6,7 +6,7 @@ $folder = Join-Path $PSScriptRoot 'CheekyFoveatedDLSS'
 $destination = Join-Path $folder 'CheekyOverlay.ini'
 $template = Join-Path $PSScriptRoot 'defaults\CheekyOverlay.ini'
 if (!(Test-Path -LiteralPath (Join-Path $folder 'CheekyFoveatedDLSSHost.dll') -PathType Leaf)) {
-    throw 'Extract the Standalone upgrade beside the game executable first. Host DLL not found.'
+    throw 'Extract the Standalone package beside the game executable first. Host DLL not found.'
 }
 if (Test-Path -LiteralPath $destination) {
     Write-Output "Preserved existing menu settings: $destination"

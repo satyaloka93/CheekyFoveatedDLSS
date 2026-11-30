@@ -1,12 +1,12 @@
 # Cheeky Foveated DLSS for UEVR
 
-Runs Cheeky's DLSS processing with controls in UEVR. Remove ReShade from the game before using the plugin.
+Runs Cheeky's DLSS processing with controls in UEVR. **No ReShade required.** Start with the [complete-package guide](../README.md#uevr).
 
 ## Installation
 
 1. Close the game. Use UEVR with plugin API **2.39.0 or compatible newer 2.x**.
-2. Uninstall ReShade from the game using the ReShade installer, and remove `CheekyFoveatedDLSS.addon64` if present.
-3. Open the game's configuration directory from UEVR—normally `%APPDATA%\UnrealVRMod\<game-executable-name>`—and extract the UEVR ZIP there, preserving this structure:
+2. Remove any other Cheeky integration from this game, including its old `.addon64` or standalone loader. Do not delete an unrelated mod's DLL by filename alone.
+3. Open the game's configuration directory from UEVR—normally `%APPDATA%\UnrealVRMod\<game-executable-name>`—and merge the contents of `profile-files/` from the UEVR Complete ZIP there, preserving this structure:
 
 ```text
 plugins/

@@ -1,144 +1,109 @@
-# Cheeky Foveated DLSS
+# Cheeky Foveated DLSS — this fork
 
-Reduce the cost of DLSS Super Resolution by concentrating it on the center of the image. Available as a **UEVR plugin**, or **standalone integration**, for Vulkan, Direct3D 11 and Direct3D 12 games. With DLSS Performance FPS gains of 20%+ are standard, even more with eye tracked headsets which can make the foveated region even smaller.
+**ReShade is NOT required for the Standalone or UEVR downloads.**
 
-This also supports foveating DLSS Neural Resolution (DLSS5), including running it pre-upscale and at lower resolutions (improves performance at a cost of quality).
+Cheeky applies DLSS-SR to a smaller central region and supports optional experimental DLSS-NR. This fork includes Cyberpunk VR compatibility, shared gaze and NR controls. Performance and image quality depend on the game and settings.
 
-![Diagram](assets/diagram.png)
+## Download — start here
 
-## Requirements
+**[Download the complete packages](https://github.com/satyaloka93/CheekyFoveatedDLSS/releases/tag/v0.5.5-complete.1)** — no older Cheeky installation required.
 
-- Windows 10/11, 64-bit, and an NVIDIA RTX GPU.
-- A Vulkan, D3D11 or D3D12 game with DLSS Super Resolution.
+| Your game | Choose this download | Menu |
+|---|---|---|
+| Cyberpunk VR Port, or another game without UEVR | **Cheeky-Standalone-Complete-20261130.zip** | **F11** after menu setup; an existing binding is preserved |
+| A game you inject with UEVR | **Cheeky-UEVR-Complete-20261130.zip** | UEVR → LuaLoader → Script UI → Cheeky Foveated DLSS |
 
-## Compatibility
-This should work with most games that have DLSS. Here is a non-exhaustive list of community reports whether a game is supported. 
+Choose **one Cheeky integration per game**. The OpenXR installer is included in both ZIPs. NVIDIA DLLs, UEVR itself and the Cyberpunk VR Port are separate dependencies.
 
-[**Compatibility List**](https://docs.google.com/spreadsheets/d/1BY-OAfYzkDefQWvpHCd_bhzDdIYlTb6RkptmV1h70Ng/edit?usp=sharing) 
-
-Disclaimer: If a game is not on this list or the game is marked as not-working, this does not necessarily mean it is not supported. 
-These are user submitted reports and issues may be user specific. 
-
-Please help maintain and expand this list by submitting if a game has worked for you using the [**Survey Link**](https://tally.so/r/eqVaWJ)
+These are the published **preview 8** rendering binaries, repackaged with the published diagnostic loader and a matching OpenXR installer. This remains experimental software, not a new rendering fix or upstream 0.6.3. The November 9 loader-only diagnostic release and older upgrade-only ZIPs are **not** the starting point for a new installation.
 
 ## Installation
 
-Close the game and choose **one** Cheeky integration. Do not load multiple Cheeky loaders together.
+### Standalone / Cyberpunk VR
 
-### Standalone
+1. Close the game. Extract the **Standalone Complete** ZIP somewhere temporary.
+2. Find the folder containing the actual game executable. For Cyberpunk: `Cyberpunk 2077/bin/x64/`, beside `Cyberpunk2077.exe`.
+3. Copy the **contents of `game-files/`** there. The included `dxgi.dll` belongs to **Cheeky**, not ReShade. If a `dxgi.dll` already exists, follow [existing loaders and upgrades](#existing-loaders-and-upgrades) first; do not blindly overwrite another mod.
+4. Run `Setup-CheekyMenu.ps1` from that game executable folder:
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Setup-CheekyMenu.ps1
+   ```
+   It creates an **F11** binding only if the overlay INI is missing. Alternatively copy `defaults/CheekyOverlay.ini` into `CheekyFoveatedDLSS/` only if no file exists there. Without either step or an existing INI, the runtime falls back to F8.
+5. For OpenXR VR, run the included `OpenXR/CheekyOpenXRSetup.exe` once; see [OpenXR setup](#openxr-setup).
+6. Launch normally, enable DLSS in the game, focus the game window and press your Cheeky menu key. In Cyberpunk, **F10 is the VR port menu; F11 is Cheeky** after the setup above.
 
-Use the **Standalone** ZIP for native DLSS games: extract `dxgi.dll` and the
-`CheekyFoveatedDLSS` folder beside the game executable. If `dxgi.dll` already
-exists, do not overwrite it.
+Expected layout:
 
-Press **F8** by default for Cheeky's in-game controls. The standalone menu key
-can be changed in its General tab. [Installation, layout and limitations](standalone/README.md)
+```text
+Cyberpunk2077.exe             (or your game executable)
+dxgi.dll                     (Cheeky loader)
+Setup-CheekyMenu.ps1
+defaults/CheekyOverlay.ini    (template only)
+CheekyFoveatedDLSS/
+  CheekyFoveatedDLSSHost.dll
+  CheekyFoveatedDLSSRuntime.dll
+  CheekyOverlay.ini          (created by menu setup, or your existing file)
+```
 
-Complete the OpenXR setup below when using OpenXR. The overlay controls appear on
-the desktop; an in-headset settings menu is not included.
+Mouse navigation works in the desktop overlay. Headset display/input depends on the VR integration. See [menu keys and logs](standalone/OVERLAY-MENU.txt). For Vulkan, see `advanced/VULKAN.txt` in the Standalone ZIP before copying its extra layer files.
 
-### UEVR plugin
+### UEVR
 
-1. Extract the UEVR ZIP into the game's **UEVR configuration directory**, normally `%APPDATA%\UnrealVRMod\<game-executable-name>`. Keep the `plugins/` and `scripts/` folders intact. Do not extract it beside the game executable. [Folder layout](uevr/README.md#installation)
-2. Complete the **required VR setup below**, start the game and inject UEVR. Open the controls under **UEVR → LuaLoader → Cheeky Foveated DLSS**. You may need to enable 'Show Advanced Options' in top left to see these menus.
+1. Close the game. Extract the **UEVR Complete** ZIP somewhere temporary.
+2. Open the game's profile folder through UEVR, normally `%APPDATA%/UnrealVRMod/<actual-game-executable-name>/`.
+3. Merge the **contents of `profile-files/`** into that profile. Keep both nested folders intact:
+   ```text
+   <game profile>/
+     plugins/CheekyFoveatedDLSS.dll
+     plugins/CheekyFoveatedDLSS/CheekyFoveatedDLSSRuntime.dll
+     scripts/cheeky_foveated_dlss.lua
+   ```
+4. For OpenXR gaze/automatic calibration, install the included OpenXR support below. Fixed AFW coverage can use UEVR projections without the layer; OpenXR eye tracking still needs it.
+5. Launch the game, inject UEVR, and open **LuaLoader → Script UI → Cheeky Foveated DLSS**. Enable UEVR's Show Advanced Options if needed.
 
-![UEVR Menu](assets/UEVR_Menu.png)
+Do **not** put UEVR files beside the game executable. Do not add the Standalone loader or a second Cheeky `.addon64`. ReShade is not a prerequisite. [UEVR details](uevr/README.md)
 
-### Required VR setup
+## OpenXR setup
 
-**For OpenXR, run `CheekyOpenXRSetup.exe` from the matching release. This is required even without an eye-tracked headset.** It installs the shared layer used for automatic stereo alignment and eye calibration. Install it once for all OpenXR games, and update it alongside Cheeky.
+For OpenXR eye tracking and automatic stereo calibration, run **`OpenXR/CheekyOpenXRSetup.exe`** from your chosen ZIP. Close OpenXR games first. It installs shared Cheeky OpenXR support; it does not install ReShade or the per-game plugin.
 
-| Game's VR API | OpenXR installer |
-| --- | --- |
-| OpenXR, including UEVR in OpenXR mode | **Required** |
-| OpenXR through SteamVR or OpenComposite | **Required** |
-| Native OpenVR/SteamVR, such as ACC in SteamVR mode | Not needed; calibration is built in |
-| Oculus LibOVR, such as R.E.A.L. VR with `PreferredAPI2=1` on Pimax | Not needed; calibration and Pimax gaze are built in |
-| Flat-screen play | Not needed |
+- Shared across OpenXR games: install once, update with the matching package.
+- SteamVR can be the OpenXR runtime; using SteamVR does not by itself remove this requirement.
+- Native OpenVR, LibOVR and flat play do not use this OpenXR installer.
+- An existing working layer does not need re-registration on every game launch. Preserve custom arrangements unless intentionally updating them.
+- Gaze also requires working headset/runtime eye-tracking support. The installer cannot supply missing headset drivers.
 
-SteamVR's presence alone does not identify the game's API. OpenXR games still need the installer when SteamVR is their OpenXR runtime.
+## Existing loaders and upgrades
 
-Keep **Automatic stereo alignment** and **Automatic eye calibration** enabled. Manual offsets are not a reliable replacement: eye assignments can change between loading videos, menus and gameplay.
+**Already working? Back up first, then replace only matching Cheeky files. Preserve your INIs, NVIDIA libraries and other mods.**
 
-### First launch
+- Standalone: replace Host and Runtime together. Replace the root loader only after confirming it is Cheeky's loader. Run menu setup to create a missing INI; it never replaces an existing one.
+- UEVR: replace the plugin, Runtime and Lua script together in the existing profile. Avoid a second copy in UEVR's global profile.
+- Cyberpunk: preserve RED4ext's `winmm.dll` and any ASI Loader `version.dll`. These filenames are not interchangeable. The inspected RC5 arrangement is an example, not a requirement to install ASI Loader solely for Cheeky.
+- An existing `dxgi.dll` may belong to Cheeky, ReShade, another VR mod or another injector. Identify its owner first.
+- `advanced/alternative-version-loader/version.dll` is an **alternative Cheeky loader**, not ASI Loader. Do not install both Cheeky loaders. It works only when the game's load path loads that DLL, and must not overwrite an existing `version.dll`.
+- Chaining another DXGI mod as `dxgi2.dll` is an advanced compatibility path, not required setup and not guaranteed to work. See [loader details](standalone/README.md#optional-second-dxgi-mod).
 
-1. Enable DLSS in the game's graphics settings and open Cheeky's controls.
-2. Start with the defaults and **Foveation center → Fixed**. Fixed placement still uses automatic stereo alignment and calibration in VR.
-3. Enable the red alignment border. Verify it overlaps 100%, it should appear as one rectangle. If it does not in **Diagnostics → Eye calibration** (under **Stereo and gaze** in UEVR), check for **Active** and correctly placed regions in both eyes. Turn the border off afterward.
-4. Adjust fovea width/height, height offset and transition width to taste. Sliders apply on release.
+## Optional DLSS-NR
 
-If calibration stays inactive or reports manual fallback, check the installed layer and collect a support report. Do not rely on a manual eye-order adjustment staying correct across scenes, but you can use it to see the effect.
+DLSS-SR does not require the NR library. For NR, supply a compatible `nvngx_dlssnr.dll` beside `CheekyFoveatedDLSSRuntime.dll` (or the game executable), then fully restart and enable NR. NVIDIA libraries are not included. Check the menu's loaded DLL path/version and successful evaluations.
 
-## Settings
+[Current/previous NR DLL switching](NR-VERSION-SWITCH.txt) · [Lecram controls](LECRAM-CONTROLS.md) · [Settings reference](USAGE.md)
 
-Start with defaults, then compare native and foveated DLSS timings in the performance panel. Smaller foveas reduce processing cost; higher center supersampling improves center resolution at additional cost. Results depend on the game and GPU.
+The published build targets NR 310.9.16.0 in the Current slot and 310.8.0.0 in the Previous slot; it does not promise compatibility with arbitrary newer DLLs. Extremely low working scales caused GPU hangs in testing. F5 reuse and temporal stability are experimental; keep them off when establishing a baseline.
 
-- **Eye tracking:** select **Runtime gaze (OpenXR / OpenVR / LibOVR)** only with a compatible eye-tracked headset and runtime. Quest 3 users should use **Fixed** with automatic alignment.
-- **DLSS-NR (DLSS5):** experimental and off by default. Compatible NVIDIA runtimes must be supplied separately. Read the [DLSS-NR instructions](USAGE.md#experimental-dlss-nr-support) before enabling it.
-- [Full settings reference](USAGE.md) · [Eye calibration details and limitations](EYE-CALIBRATION.md)
+## Where ReShade fits
 
-## Troubleshooting
-1. Use latest DLSS files using DLSS Swapper
-2. Make sure no overrides are set in NVidia Profile Inspector, NVidia App, or DLSS Swapper
-3. Some games smear with certain center presets (for example, Preset K in Mortal Shell 2). Try another preset, including J, or enable **Fix motion-vector blur** beneath the center preset selector. This opt-in workaround copies only the center motion vectors to a zero-offset GPU texture; it fixed Preset K blur in AC Rally testing. It currently applies to DX12 NGX DLSS-SR with input-resolution motion vectors, including UEVR's lower hook. It adds GPU work, so leave it off in games that already look clear.
-4. UEVR AFW supports DX12 SR and NR with fixed or gaze-driven coverage using the public AFW UEVR build. Start with Automatic under Stereo and gaze; performance figures and reporting are under Performance and Support. See the [AFW setup and compatibility notes](uevr/README.md#afw).
-5. Eye Tracking: You can use https://github.com/maluoi/openxr-explorer to verify eye tracking works
+**Only the historical Cheeky `.addon64` integration requires ReShade.** It is not in these recommended packages.
 
-## Eye tracking (experimental)
+Our separate experimental **RenoDX image/LUT addon** also uses ReShade. That integration is optional, not required for Cheeky SR or NR, and is **not included in this release**. Its unresolved blur/performance investigation is not part of these packages.
 
-I do not own an eye tracked headset, however due to the open source nature of the
-project @Williem3 was able to add in the initial implementaiton. I cannot fully validate
-the eye tracking experience but rely on community reports if there are issues.
+## Troubleshooting and removal
 
-Eye tracking uses the OpenXR layer installed in the [main installation steps](README.md#installation).
-It requires an eye-tracked headset and a runtime that supplies usable gaze input.
-Automatic stereo alignment works without eye tracking; Quest 3 users should use
-**Fixed** with **Automatic stereo alignment** and adjust **Height offset** as needed.
+- No standalone menu: verify the folder layout and configured key. Inspect `CheekyFoveatedDLSS-Loader.log` beside the executable, plus `CheekyFoveatedDLSS/CheekyFoveatedDLSS-Host.log` and `CheekyFoveatedDLSS-Standalone.log`. A failure before loader entry can produce no loader log.
+- Menu present but no effect: enable game DLSS, then check successful DLSS evaluations. NR additionally needs its compatible library and NR enabled.
+- No UEVR menu: check the actual executable profile, the plugin/Runtime/Lua trio and UEVR's log. Fully restart after changing DLLs.
+- No gaze: check OpenXR support, runtime/headset gaze availability, and existing disable flags such as `CHEEKY_OPENXR_LAYER_DISABLE=1`.
+- Remove only files owned by this Cheeky installation, or restore your backup. Uninstall **Cheeky OpenXR Support** through Windows Apps only if you want to remove the shared layer from all games.
 
-LibOVR games on Pimax, including R.E.A.L. VR in LibOVR mode, read gaze from the
-game's own Pimax PVR session without OpenXR; see [LibOVR games and Pimax eye tracking](USAGE.md#libovr-games-and-pimax-eye-tracking).
-
-To enable real tracking, select **Foveation center > Runtime gaze (OpenXR / OpenVR / LibOVR)**. For validation,
-disable the game's built-in eye-tracked foveation, enable the red alignment border,
-and open **Diagnostics > OpenXR eye tracking**. Check **System support**, **Gaze
-action active**, **Tracking valid**, and **Using gaze**, along with stable, distinct
-DLSS-view mappings for both eyes. **Eye gaze extension: Yes** alone does not mean
-the headset supplies eye tracking.
-
-Valid gaze sets both eye centers directly; it needs no manual stereo X offset.
-SR and foveated NR share gaze and automatic alignment. NR continues tracking with
-SR foveation disabled; **Use DLSS-SR size and shape** only links region settings.
-**Fallback height offset** only adjusts fixed placement when gaze is unavailable
-and does not shift valid gaze. If tracking is unavailable, a red message appears
-directly below the selector and the add-on falls back to fixed placement, using
-automatic alignment where available and saved manual placement otherwise.
-Temporary signal loss, such as a blink, holds the last valid gaze for
-**Hold gaze on signal loss** (default 400 ms, under **Advanced eye tracking**)
-without resetting DLSS history, then returns toward the fixed fallback over 150 ms.
-
-Separate, packed and array-slice submissions can use marker calibration on D3D11 and D3D12. Quad views are not supported. See [Eye calibration](EYE-CALIBRATION.md) for path-specific limits.
-Missing, stale, or ambiguous data also causes fallback. To test motion without an
-eye tracker, use [Simulated gaze](DEVELOPMENT.md#simulated-gaze-no-eye-tracker-required); this does not validate real eye-tracker input or latency.
-
-## Updating and removing
-
-Close the game. For **ReShade**, replace the `.addon64` in the game folder. For **UEVR**, replace both plugin DLLs and the Lua script using the complete ZIP. For **OpenXR**, also run the matching `CheekyOpenXRSetup.exe`. Keep existing settings.
-
-To remove the shared layer, uninstall **Cheeky OpenXR Support** in Windows **Settings → Apps**. Remove the add-on or plugin separately. OpenXR stereo calibration requires the layer to remain installed.
-
-## Compatibility and help
-
-Previously tested games include Forza Horizon 6, Red Dead Redemption 2, Assetto Corsa Competizione, Stellar Blade Demo, and Hogwarts Legacy with UEVR. Compatibility varies by build and integration; this list is not a guarantee for every update. New OpenXR/D3D12 calibration paths still need broader game testing.
-
-Use **Report an issue...** in Cheeky's panel to create a diagnostic ZIP and open a GitHub report. Describe the problem and attach the ZIP; nothing is uploaded automatically. [Report details](USAGE.md#reporting-a-problem)
-
-## Development and support
-
-[Build instructions](DEVELOPMENT.md)
-
-### Show your appreciation
-If Cheeky Foveated DLSS has given you smoother VR, extra FPS, or room to turn up the resolution, please consider donating.
-
-[![Donate](assets/donate.svg)](https://donate.stripe.com/fZufZg5am97b0b12IO8ww00)
-
-Any amount helps toward the goal of funding an eye tracked headset, donating is entirely optional. Cheeky Foveated DLSS is free and open source under the [GNU GPL v3](LICENSE); third-party components retain their own licenses. 
+Historical releases remain available for rollback. Use the complete-package link above for current installation instructions.

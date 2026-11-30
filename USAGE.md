@@ -77,7 +77,7 @@ width, height, roundness, and transition; otherwise those remain independent.
 
 For OpenXR, install the layer and your adapter from the same release using `CheekyOpenXRSetup.exe`.
 
-The **Diagnostics** and **Performance** panels show whether DLSS interception is active, the received resolutions and crop, call counts, GPU timing, and the last NGX result. If the panel remains on “Waiting for the first DLSS evaluation,” confirm that DLSS is enabled in the game and that ReShade was installed for the correct API.
+The **Diagnostics** and **Performance** panels show whether DLSS interception is active, the received resolutions and crop, call counts, GPU timing, and the last NGX result. If the panel remains on “Waiting for the first DLSS evaluation,” confirm that DLSS is enabled in the game and that the selected Standalone loader or UEVR plugin loaded successfully. ReShade is not required for either integration.
 
 ## Experimental DLSS-NR support
 
@@ -126,7 +126,7 @@ eye tracker, use [Simulated gaze](DEVELOPMENT.md#simulated-gaze-no-eye-tracker-r
 
 ## Reporting a problem
 
-In the ReShade add-on panel, click **Report an issue...**. The add-on prepares a
+In Cheeky's support panel, use **Report an issue...** when available. The add-on prepares a
 support ZIP in `%TEMP%\CheekySupport`, opens a GitHub bug report with a short
 game/version/graphics summary and prefilled **Diagnostics and settings**,
 and selects the ZIP in Explorer. Review the populated report, then drag the ZIP
@@ -253,7 +253,7 @@ creates a second session. The combined gaze of both eyes is projected into each
 submitted eye view, as Pimax's OpenXR eye gaze interaction reports it.
 
 Enable and calibrate eye tracking in Pimax Play first. Then check **Diagnostics >
-Eye tracking details > LibOVR runtime** in the F8 menu: **Game PVR session found**
+Eye tracking details > LibOVR runtime** in the Cheeky menu (F11 after package setup, or your configured key): **Game PVR session found**
 and **Eye tracker supplying gaze** should both read Yes, even with **Fixed**
 placement selected. Eye calibration reports the **LibOVR** backend.
 
